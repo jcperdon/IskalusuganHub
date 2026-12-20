@@ -1,6 +1,6 @@
 // ---------- Settings ----------
 // Use the HTTPS address printed by `dotnet run` ("Now listening on: https://localhost:XXXX"), then add /api
-const API = 'https://localhost:7000/api';
+const API = 'https://localhost:7065/api';
 const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
 
 // ---------- API helper (reads the backend's { message } or validation errors) ----------
