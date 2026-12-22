@@ -1,82 +1,85 @@
 # IskalusuganHub
 
-IskalusuganHub is a clinic and community health services appointment and medicine dispensing system. It is planned for staff use: staff can manage patient records, book and complete consultations, track medicine stock, and record dispensing.
+IskalusuganHub is a clinic management web application for patient records, appointments, consultation notes, medicine inventory, and dispensing. It replaces paper logbooks and spreadsheets with a shared staff workspace and a private patient portal. The project is built for the PUP community and uses fictional patient information for development.
+
+## Team members and roles
+
+Group 5, BSCS 3-5:
+
+| Member | Responsibilities |
+| --- | --- |
+| JC | Frontend and integration |
+| Diana | Backend API and server-side validation |
+| Crystal | Database and documentation |
+| Angelo | Documentation |
+| Joaquin | Frontend and documentation |
+
+## Features
+
+- Admin and clinic staff have different permissions. Admins manage staff, staff accounts, and services; staff manage patients, appointments, medicine, and dispensing.
+- Staff create patient portal accounts without requiring an email address. Patients sign in with a short ID such as `PAT-1` and the temporary password `patient1`, then can change their password.
+- Patients can see their own appointments, dispense history, and active medicine stock. They can request an appointment time or type change for staff review.
+- Appointment validation prevents past bookings, overlapping appointments, and completing, rescheduling, or cancelling an appointment while a patient change request is pending.
+- Dispensing checks active stock, expiry, and quantity, then deducts stock when a medicine is dispensed.
+- Staff can remove the history of a completed appointment. Admins and staff can delete patient records with their related history. Admins can delete staff with no appointment history; staff with history can be marked inactive.
+- The dashboard shows appointments and medicine alerts. Patient and staff searches support live patient suggestions.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[Patient, staff, or admin browser]
+    UI[HTML, CSS, JavaScript frontend]
+    API[ASP.NET Core Web API<br/>Controllers, validation, authorization]
+    EF[Entity Framework Core]
+    DB[(SQLite database)]
+
+    Browser --> UI
+    UI -->|HTTP API and secure session cookie| API
+    API --> EF
+    EF --> DB
+```
+
+The API serves the frontend and JSON endpoints from the same origin. ASP.NET Core cookie authentication identifies the signed-in role; patient data endpoints derive the patient identity from the server-side session. The local SQLite database is created on first run and is ignored by Git.
+
+## Setup and installation
+
+### Requirements
+
+- .NET 11 SDK
+- Git
+
+### Run locally
+
+From the repository root:
+
+```powershell
+dotnet restore backend/IskalusuganHub.Api/IskalusuganHub.Api.csproj
+dotnet run --project backend/IskalusuganHub.Api/IskalusuganHub.Api.csproj --launch-profile http
+```
+
+Open **http://localhost:5016/**. Keep the terminal open while using the application; press `Ctrl+C` to stop it. Swagger is available at **http://localhost:5016/swagger** in the Development environment.
+
+The first run creates `database/iskalusugan.db` and seeds two service types, one fictional staff record, and sample medicine inventory. It does not create patient appointments; staff can add patient records and book appointments through the interface. The current local development database may have other data, but database and SQLite journal files are not part of Git.
+
+### Development sign-ins
+
+- Admin: `Admin` / `admin`
+- Clinic staff: `Staff` / `staff`
+- Patient: the ID and password provided by clinic staff; the current simple temporary password is `patient1`
+
+These shared Admin and Staff credentials are for local classroom development only. Staff can create individual staff IDs and passwords from **Staff and services**.
 
 ## Project layout
 
-```text
-IskalusuganHub/
-├── frontend/                    # Website UI (HTML, CSS, JavaScript or React)
-│   ├── public/                   # Static files and images
-│   └── src/
-│       ├── css/                  # Stylesheets
-│       └── js/                   # Frontend modules and API calls
-├── backend/
-│   └── IskalusuganHub.Api/       # ASP.NET Core Web API
-│       ├── Controllers/          # HTTP API endpoints
-│       ├── Data/                 # EF Core DbContext and seed data
-│       ├── Dtos/                 # Request and response types
-│       └── Models/               # Entity classes
-├── database/                     # Local SQLite database and data model notes
-└── README.md
-```
+- `frontend/index.html`, `login.html`, `portal.html`: landing page, sign-in, and patient portal
+- `frontend/public/`: staff workspace pages
+- `frontend/src/css/`, `frontend/src/js/`: shared styles and frontend behavior
+- `backend/IskalusuganHub.Api/`: ASP.NET Core API, authorization, EF Core data model, and SQLite setup
+- `database/README.md`: database relationships and schema notes
 
-The database file is created locally as `database/iskalusugan.db` when the API starts. It is ignored by Git. The database design is summarized in [database/README.md](database/README.md).
+See [backend API documentation](backend/IskalusuganHub.Api/README.md) for routes and server-side rules, and [frontend notes](frontend/README.md) for the browser application.
 
-## Technology
+## Demo data and privacy
 
-- **Backend:** C#, ASP.NET Core Web API, Entity Framework Core
-- **Database:** SQLite
-- **API documentation:** Swagger UI in Development
-- **Frontend:** planned in `frontend/`; the API supports a separate HTML/CSS/JavaScript or React frontend
-
-## Run the backend
-
-Install the .NET 11 SDK. From the repository root, run:
-
-```powershell
-dotnet run --project backend/IskalusuganHub.Api/IskalusuganHub.Api.csproj
-```
-
-The development launch profile starts the API at `http://localhost:5016` and `https://localhost:7065`. Open `https://localhost:7065/swagger` for the API explorer (or use the HTTP base URL if the local HTTPS certificate is not trusted).
-
-You can also open `backend/IskalusuganHub.Api` and run `dotnet run` there. The API creates the SQLite file in the root `database/` folder in either case.
-
-To replace the default SQLite connection string, set `ConnectionStrings__Clinic`. To allow a different frontend origin, configure `AllowedOrigins__0`, `AllowedOrigins__1`, and so on. The default CORS origins include common local development servers on ports 5500 and 5173.
-
-## Main features
-
-- Patient and health staff records
-- Service types with appointment durations
-- Appointment booking and rescheduling, with future-date and staff schedule overlap checks
-- Cancellation and completion with consultation notes
-- Medicine inventory with low-stock and expiry alerts
-- Medicine dispensing with automatic stock deduction and checks for expired or insufficient stock
-- Dashboard counts for patients, appointments, and inventory alerts
-
-## Typical demo flow
-
-1. Create a patient and, if needed, add staff, service types, or medicine stock.
-2. Book a future consultation for the patient.
-3. Complete the consultation and save notes.
-4. Dispense medicine against the completed consultation.
-5. Check the medicine inventory to see the reduced stock.
-
-Use fictional patient information for demos. The API includes sample service types, one fictional staff member, and one generic sample inventory item; it does not include patient records.
-
-## API and backend notes
-
-See [the backend README](backend/IskalusuganHub.Api/README.md) for all routes, filters, request examples, and validation rules. The current classroom setup uses EF Core `EnsureCreated` to make a local database on first run; see [the database notes](database/README.md) before changing the schema or adding migrations.
-
-## Team work areas
-
-- `frontend/`: pages, forms, navigation, and calls to the API
-- `backend/`: API behavior, server validation, and business rules
-- `database/`: data model documentation and local SQLite file
-
-Keep generated files (`bin`, `obj`, and the local `.db` file) out of commits. Do not commit real patient or health information.
-
-## Team Members
-- **Front-end:** Wakin, JC
-- **Back-end:** Diana, Angelo
-- **Database & Documentation:** Crystal
+Medicine names are real generic names; stock counts, expiry dates, and patient details are fictional. Use made-up patient information only. Do not enter real patient or health data into the development database.
