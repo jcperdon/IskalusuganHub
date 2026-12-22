@@ -1,12 +1,13 @@
 using IskalusuganHub.Api.Data;
 using IskalusuganHub.Api.Dtos;
 using IskalusuganHub.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace IskalusuganHub.Api.Controllers;
 
-[ApiController, Route("api/[controller]")]
+[Authorize(Roles = "Admin,Staff"), ApiController, Route("api/[controller]")]
 public class MedicineDispensesController(ClinicDbContext db) : ControllerBase
 {
     private IQueryable<MedicineDispense> WithDetails() => db.MedicineDispenses.AsNoTracking()

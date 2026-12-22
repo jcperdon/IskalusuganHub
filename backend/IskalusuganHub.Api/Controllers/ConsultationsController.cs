@@ -1,12 +1,13 @@
 using IskalusuganHub.Api.Data;
 using IskalusuganHub.Api.Dtos;
 using IskalusuganHub.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace IskalusuganHub.Api.Controllers;
 
-[ApiController, Route("api/[controller]")]
+[Authorize(Roles = "Admin,Staff"), ApiController, Route("api/[controller]")]
 public class ConsultationsController(ClinicDbContext db) : ControllerBase
 {
     private IQueryable<Consultation> WithDetails() => db.Consultations.AsNoTracking()
@@ -57,6 +58,8 @@ public class ConsultationsController(ClinicDbContext db) : ControllerBase
         var item = await db.Consultations.SingleOrDefaultAsync(c => c.Id == id);
         if (item is null) return NotFound();
         if (item.Status != ConsultationStatus.Scheduled) return Conflict(new { message = "Only scheduled appointments can be changed." });
+        if (await db.AppointmentChangeRequests.AnyAsync(r => r.ConsultationId == id && r.Status == AppointmentChangeStatus.Pending))
+            return Conflict(new { message = "Review or decline the patient's pending appointment change request before rescheduling this appointment." });
         var error = await ValidateBooking(item.PatientId, item.ServiceTypeId, item.StaffMemberId, request.ScheduledAt, id);
         if (error is not null) return error;
         item.ScheduledAt = request.ScheduledAt.ToUniversalTime(); item.Notes = request.Notes?.Trim(); await db.SaveChangesAsync();
@@ -68,7 +71,10 @@ public class ConsultationsController(ClinicDbContext db) : ControllerBase
     {
         var item = await db.Consultations.FindAsync(id); if (item is null) return NotFound();
         if (item.Status != ConsultationStatus.Scheduled) return Conflict(new { message = "Only scheduled appointments can be cancelled." });
-        item.Status = ConsultationStatus.Cancelled; await db.SaveChangesAsync(); return NoContent();
+        if (await db.AppointmentChangeRequests.AnyAsync(r => r.ConsultationId == id && r.Status == AppointmentChangeStatus.Pending))
+            return Conflict(new { message = "Review or decline the patient's pending appointment change request before cancelling this appointment." });
+        item.Status = ConsultationStatus.Cancelled;
+        await db.SaveChangesAsync(); return NoContent();
     }
 
     [HttpPost("{id:int}/complete")]
@@ -76,7 +82,26 @@ public class ConsultationsController(ClinicDbContext db) : ControllerBase
     {
         var item = await db.Consultations.FindAsync(id); if (item is null) return NotFound();
         if (item.Status != ConsultationStatus.Scheduled) return Conflict(new { message = "Only scheduled appointments can be completed." });
+        if (await db.AppointmentChangeRequests.AnyAsync(r => r.ConsultationId == id && r.Status == AppointmentChangeStatus.Pending))
+            return Conflict(new { message = "Review or decline the patient's pending appointment change request before completing this appointment." });
         item.Status = ConsultationStatus.Completed; item.Notes = request.Notes?.Trim(); await db.SaveChangesAsync(); return NoContent();
+    }
+
+    [HttpDelete("{id:int}/history")]
+    public async Task<IActionResult> DeleteCompletedHistory(int id)
+    {
+        var item = await db.Consultations.SingleOrDefaultAsync(c => c.Id == id);
+        if (item is null) return NotFound();
+        if (item.Status != ConsultationStatus.Completed)
+            return Conflict(new { message = "Only completed appointment history can be deleted." });
+
+        var requests = await db.AppointmentChangeRequests.Where(r => r.ConsultationId == id).ToListAsync();
+        var dispenses = await db.MedicineDispenses.Where(d => d.ConsultationId == id).ToListAsync();
+        db.AppointmentChangeRequests.RemoveRange(requests);
+        db.MedicineDispenses.RemoveRange(dispenses);
+        db.Consultations.Remove(item);
+        await db.SaveChangesAsync();
+        return NoContent();
     }
 
     private async Task<BadRequestObjectResult?> ValidateBooking(int patientId, int serviceTypeId, int staffId,
