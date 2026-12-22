@@ -62,11 +62,11 @@ Open **http://localhost:5016/**. Keep the terminal open while using the applicat
 
 The first run creates `database/iskalusugan.db` and seeds two service types, one fictional staff record, and sample medicine inventory. It does not create patient appointments; staff can add patient records and book appointments through the interface. The current local development database may have other data, but database and SQLite journal files are not part of Git.
 
-### Development sign-ins
+### Development sign-ins (for testing)
 
 - Admin: `Admin` / `admin`
 - Clinic staff: `Staff` / `staff`
-- Patient: the ID and password provided by clinic staff; the current simple temporary password is `patient1`
+- Patient: `pat-1` / `patient1`
 
 These shared Admin and Staff credentials are for local classroom development only. Staff can create individual staff IDs and passwords from **Staff and services**.
 
