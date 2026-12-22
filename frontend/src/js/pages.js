@@ -22,6 +22,7 @@ async function requireAdmin() {
     logout.onclick = async () => { try { await fetch('http://localhost:5016/api/auth/logout', { method: 'POST', credentials: 'include' }); } finally { location.replace('/'); } };
     nav.append(logout);
   }
+  if (nav) nav.classList.add('nav-ready');
   return account.role;
 }
 
@@ -448,5 +449,9 @@ const pages = {
 const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
 let currentRole = 'Staff';
 async function render(...args) { actions = []; currentRole = await requireAdmin(); await pages[page](...args); }
-main.innerHTML = '<p>Loading...</p>';
-render().catch(e => { main.innerHTML = ''; showError(e); });
+main.innerHTML = '<p class="page-loading" role="status">Loading clinic data…</p>';
+render().catch(e => {
+  document.querySelector('.nav')?.classList.add('nav-ready');
+  main.innerHTML = '';
+  showError(e);
+});
