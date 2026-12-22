@@ -8,7 +8,7 @@ Group 5, BSCS 3-5:
 
 | Member | Responsibilities |
 | --- | --- |
-| JC | Frontend and integration |
+| JC | Project Manager, Frontend and integration |
 | Diana | Backend API and server-side validation |
 | Crystal | Database and documentation |
 | Angelo | Documentation |
