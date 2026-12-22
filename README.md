@@ -77,6 +77,6 @@ See [the backend README](backend/IskalusuganHub.Api/README.md) for all routes, f
 Keep generated files (`bin`, `obj`, and the local `.db` file) out of commits. Do not commit real patient or health information.
 
 ## Team Members
-Frontend: Wakin, JC
-Backend: Diana
-Databas & Documentation: Crystal
+- Frontend: Wakin, JC
+- Backend: Diana
+- Database & Documentation: Crystal
