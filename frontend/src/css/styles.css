@@ -362,3 +362,14 @@ button, input { font-family: inherit; }
   font-size:40px;
   max-width:760px;
 }
+
+.stat-2 {
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(251,224,224,.88));
+}
+.card, .stat-2 {
+  background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,245,245,.9));
+}
+
+body > div {
+  min-height: 100vh;
+}
