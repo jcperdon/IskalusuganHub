@@ -12,7 +12,7 @@ Group 5, BSCS 3-5:
 | Diana | Backend API and server-side validation |
 | Crystal | Database and documentation |
 | Angelo | Documentation |
-| Joaquin | Frontend and documentation |
+| Joaquin | Program Testing |
 
 ## Features
 
