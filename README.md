@@ -78,5 +78,5 @@ Keep generated files (`bin`, `obj`, and the local `.db` file) out of commits. Do
 
 ## Team Members
 - Frontend: Wakin, JC
-- Backend: Diana
+- Backend: Diana, Angelo
 - Database & Documentation: Crystal
