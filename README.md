@@ -55,7 +55,7 @@ From the repository root:
 
 ```powershell
 dotnet restore backend/IskalusuganHub.Api/IskalusuganHub.Api.csproj
-dotnet run --project backend/IskalusuganHub.Api/IskalusuganHub.Api.csproj --launch-profile http
+dotnet run --project backend/IskalusuganHub.Api/IskalusuganHub.Api.csproj
 ```
 
 Open **http://localhost:5016/**. Keep the terminal open while using the application; press `Ctrl+C` to stop it. Swagger is available at **http://localhost:5016/swagger** in the Development environment.
