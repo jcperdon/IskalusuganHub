@@ -50,6 +50,11 @@ public record DispenseRequest(
     [MaxLength(500)] string? Instructions = null);
 
 public record CompleteConsultationRequest([MaxLength(3000)] string? Notes);
+public record PatientAppointmentChangeRequest([Range(1, int.MaxValue)] int ServiceTypeId, DateTimeOffset RequestedAt, [MaxLength(500)] string? Reason);
+public record StaffAppointmentChangeResponse([MaxLength(500)] string? Response);
+public record AppointmentChangeView(int Id, int ConsultationId, int PatientId, string PatientName,
+    string CurrentServiceType, DateTimeOffset CurrentScheduledAt, string RequestedServiceType,
+    DateTimeOffset RequestedAt, string? Reason, string Status, string? StaffResponse, DateTime CreatedAtUtc);
 public record StockAdjustmentRequest([Range(1, int.MaxValue)] int QuantityToAdd);
 public record DashboardResponse(int TotalPatients, int TodayAppointments, int UpcomingAppointments, int LowStockMedicines, int ExpiringSoonMedicines);
 
