@@ -241,6 +241,7 @@ button, input { font-family: inherit; }
   gap:6px;
   align-items:center;
 }
+.nav:not(.nav-ready) { visibility:hidden; }
 
 .nav-active {
   padding:12px 14px;
@@ -467,18 +468,17 @@ body > div {
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(112deg, #4a0000 0%, #76080d 48%, #a31515 100%);
+  background: transparent;
   color: #fff;
   padding: 20px 24px 96px;
 }
-.hero::after {
+.hero::before {
   position: absolute;
   z-index: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 130px;
-  background: linear-gradient(180deg, rgba(255, 250, 247, 0), #fffaf7 100%);
+  inset: 0;
+  background: linear-gradient(112deg, #4a0000 0%, #76080d 48%, #a31515 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
   content: '';
   pointer-events: none;
 }
@@ -489,17 +489,30 @@ body > div {
 .hero .title,
 .hero .text,
 .hero .nav-link { color: #fff; }
-.content { margin: -62px auto 0; }
+.content { margin: -62px auto 0; min-height: calc(100vh - 250px); box-sizing: border-box; }
+.page-loading { min-height: 300px; margin: 0; display: grid; place-items: center; color: #704b49; }
 .card {
   background: linear-gradient(145deg, rgba(255, 255, 255, .43), rgba(246, 191, 198, .28));
-  border-color: rgba(255, 255, 255, .76);
+  border-color: rgba(122, 35, 43, .18);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 14px 34px rgba(96, 22, 28, .08);
 }
 .stat-2 {
   background: linear-gradient(145deg, rgba(255, 255, 255, .47), rgba(246, 191, 198, .3));
-  border-color: rgba(255, 255, 255, .78);
+  border-color: rgba(122, 35, 43, .18);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.stat {
+  background: linear-gradient(135deg, rgba(101, 11, 18, .82), rgba(142, 35, 40, .7));
+  border: 1px solid rgba(255, 255, 255, .32);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.box-8 {
+  background: linear-gradient(135deg, rgba(74, 0, 0, .86), rgba(143, 15, 20, .74));
+  border: 1px solid rgba(255, 255, 255, .28);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }

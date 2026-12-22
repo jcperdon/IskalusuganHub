@@ -98,7 +98,7 @@ async function load() {
   const dispenseRows = dispenses.map(item => `<div class="portal-row"><b>${esc(item.medicine)} · ${item.quantity} dispensed</b><small>${dateTime(item.dispensedAtUtc)}${item.instructions ? `<br>${esc(item.instructions)}` : ''}</small></div>`).join('');
   const medicineRows = medicines.map(item => `<div class="portal-row"><b>${esc([item.name, item.strength].filter(Boolean).join(' '))}</b><small>${item.stockQuantity} ${esc(item.unit || 'units')} available · Expires ${dateOnly(item.expirationDate)}</small></div>`).join('');
   const changeRows = changes.map(item => `<div class="portal-row"><b>${esc(item.status)} · ${esc(item.currentServiceType)} → ${esc(item.requestedServiceType)}</b><small>${dateTime(item.currentScheduledAt)} → ${dateTime(item.requestedAt)}${item.reason ? `<br>Your note: ${esc(item.reason)}` : ''}${item.staffResponse ? `<br>Clinic response: ${esc(item.staffResponse)}` : ''}</small></div>`).join('');
-  main.innerHTML = `<div class="patient-grid">${section('My appointments', apptRows)}${section('My medicine history', dispenseRows)}${section('Available medicine stock', medicineRows)}${section('My change requests', changeRows)}</div>${changeForm(appointments, services, changes)}${passwordForm()}`;
+  main.innerHTML = `<div class="patient-grid">${section('My appointments', apptRows)}${section('My medicine history', dispenseRows)}${section('Available medicine stock', medicineRows)}${section('My change requests', changeRows)}</div><div class="patient-followup">${changeForm(appointments, services, changes)}${passwordForm()}</div>`;
   bindPasswordForm();
   const form = document.querySelector('#change-form');
   if (!form) return;
