@@ -146,6 +146,7 @@ var frontendProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvid
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = frontendProvider });
 app.UseStaticFiles(new StaticFileOptions { FileProvider = frontendProvider });
 app.UseCors("Frontend");
+app.MapGet("/", () => Results.Redirect("/index.html"));
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
